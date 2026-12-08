@@ -1,3 +1,5 @@
+import orderAvailability from '../order-availability.json';
+
 let stripeScript;
 async function loadStripe() {
   if (window.Stripe) return;
@@ -18,6 +20,8 @@ export function preloadStripe() {
   void loadStripe().catch(() => {});
 }
 export async function openNativeCheckout(result, order, form, onEdit) {
+  if (!orderAvailability.acceptingOrders) throw new Error(orderAvailability.message);
+
   const panel = document.querySelector('#payment-panel');
   const paymentForm = document.querySelector('#payment-form');
   const payButton = document.querySelector('#pay-order');
@@ -76,6 +80,11 @@ export async function openNativeCheckout(result, order, form, onEdit) {
     walletContainer.hidden = true;
     async function confirm(event) {
       if (busy) return;
+      if (!orderAvailability.acceptingOrders) {
+        payButton.disabled = true;
+        errorMessage.textContent = orderAvailability.message;
+        return;
+      }
       busy = true; payButton.disabled = true; editButton.disabled = true;
       payButton.textContent = 'Zahlung wird geprüft …'; errorMessage.textContent = '';
       try {

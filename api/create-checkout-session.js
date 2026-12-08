@@ -1,7 +1,7 @@
 const stripe = require("./_lib/stripe-client");
 const { prices, getSuffix, validatePlateOrder, computePricing, pricesMatch } = require("./_lib/plate-order");
 
-const ACCEPTING_ORDERS = false;
+const orderAvailability = require("../order-availability.json");
 
 const TEST_PRICING = { basePriceCents: 50, extrasPriceCents: 0, deliveryPriceCents: 0, totalPriceCents: 50 };
 
@@ -46,9 +46,9 @@ module.exports = async (req, res) => {
     return res.status(405).json({ ok: false, error: "Method not allowed" });
   }
 
-  if (!ACCEPTING_ORDERS) {
+  if (!orderAvailability.acceptingOrders) {
     res.setHeader("Cache-Control", "no-store");
-    return res.status(503).json({ ok: false, error: "Wir nehmen derzeit keine Online-Bestellungen an." });
+    return res.status(503).json({ ok: false, error: orderAvailability.message });
   }
 
   return createCheckoutSession(req, res);

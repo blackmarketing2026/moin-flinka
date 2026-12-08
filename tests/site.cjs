@@ -12,6 +12,11 @@ const assert = require('node:assert/strict');
       assert.equal(await page.locator('#kennzeichenForm').isVisible(), false);
       assert.equal(await page.getByText('Wir nehmen derzeit keine Online-Bestellungen an.', { exact: true }).isVisible(), true);
     }
+    await page.route('**/order-availability.json?*', async route => {
+      const response = await route.fetch();
+      const script = (await response.text()).replace(/acceptingOrders\s*=\s*false/, 'acceptingOrders = true');
+      await route.fulfill({ response, body: script });
+    });
     await page.route('**/kennzeichen.html', async route => {
       const response = await route.fetch();
       const html = (await response.text()).replace('id="kennzeichenForm" hidden style="display: none"', 'id="kennzeichenForm"');
