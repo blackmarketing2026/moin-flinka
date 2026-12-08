@@ -6,10 +6,17 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage(); const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => localStorage.setItem('moinflinka_cookie_consent', JSON.stringify({ necessary: true, analytics: false, marketing: false })));
-    for (const name of ['index', 'kennzeichen', 'kennzeichen-deutschland', 'kennzeichen-hamburg']) {
-      await page.goto(`http://127.0.0.1:5173/${name}.html`); assert.equal(await page.locator('#kennzeichenForm').count(), 1); assert.equal(await page.locator('fieldset:visible').count(), 1); assert.equal(await page.locator('a[href="/bestellseite"]').count(), 0); assert.equal(await page.locator('.payment-methods .payment-method').count(), 4);
-      if (name === 'kennzeichen-hamburg') assert.equal(await page.locator('[name=delivery][value=courier]').isChecked(), true);
+    for (const name of ['index', 'kennzeichen', 'kennzeichen-deutschland', 'kennzeichen-hamburg', 'kennzeichen-v1']) {
+      await page.goto(`http://127.0.0.1:5173/${name}.html`);
+      assert.equal(await page.locator('#kennzeichenForm').count(), 1);
+      assert.equal(await page.locator('#kennzeichenForm').isVisible(), false);
+      assert.equal(await page.getByText('Wir nehmen derzeit keine Online-Bestellungen an.', { exact: true }).isVisible(), true);
     }
+    await page.route('**/kennzeichen.html', async route => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace('id="kennzeichenForm" hidden style="display: none"', 'id="kennzeichenForm"');
+      await route.fulfill({ response, body: html });
+    });
     await page.goto('http://127.0.0.1:5173/kennzeichen.html');
     await page.getByRole('button', { name: 'Chat mit der Hamburger Möwe öffnen', exact: true }).click();
     await page.getByRole('dialog', { name: 'Deine Möwe aus Hamburg' }).waitFor();

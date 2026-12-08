@@ -1,6 +1,6 @@
 import { openNativeCheckout, preloadStripe } from './native-checkout.js';
 import prices from '../plate-prices.json';
-const form = document.querySelector('#kennzeichenForm');
+const form = document.querySelector('#kennzeichenForm:not([hidden])');
 if (form) {
   const steps = [...form.querySelectorAll('[data-step]')];
   const finalStep = steps.length - 1;
